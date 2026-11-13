@@ -30,42 +30,57 @@
         "ogImage": "assets/img/og-geral.png"
       },
       "hero": {
-        "eyebrow": "Grupo gratuito no WhatsApp",
-        "headline": "Achadinhos da Black Friday, conferidos, direto no seu WhatsApp.",
-        "headlineHighlight": "Achadinhos",
-        "subheadline": "A gente garimpa, confere o preço e manda só o que vale a pena. Você compra pelo link da própria loja.",
-        "cta": "Entrar no grupo grátis",
-        "microcopy": "Grátis • Não pedimos senha nem PIX • Saia quando quiser"
+        "eyebrow": "Esquenta Black Friday",
+        "headline": "Os melhores achadinhos da Black Friday direto no seu WhatsApp.",
+        "headlineHighlight": "Black Friday",
+        "subheadline": "A gente garimpa, confere o preço e manda só o que vale a pena.",
+        "cta": "Quero entrar no grupo",
+        "microcopy": "Grátis • Não pedimos senha nem PIX • Saia quando quiser",
+        "headlineAccent": "WhatsApp",
+        "subheadlineStrong": "Você só escolhe e compra na loja oficial.",
+        "topCta": "Entrar no grupo",
+        "badges": [
+          "100% grátis",
+          "Sem spam",
+          "Sai quando quiser"
+        ],
+        "proof": "+2.000 ofertas garimpadas",
+        "proofText": "para você não perder nenhuma"
       },
       "benefits": [
         {
-          "icon": "check",
+          "icon": "search",
           "title": "Preço conferido",
-          "text": "Olhamos o histórico de preço antes de postar. Se o desconto não é real, não vai."
+          "text": "Checamos o histórico antes de postar. Desconto falso não entra."
         },
         {
-          "icon": "clock",
-          "title": "Menos tempo garimpando",
-          "text": "Em vez de abrir dez sites, as ofertas chegam prontas na sua mão."
+          "icon": "shield",
+          "title": "Lojas confiáveis",
+          "text": "Só links das lojas oficiais. Você compra direto com elas."
         },
         {
-          "icon": "bell",
-          "title": "Só ofertas, sem spam",
-          "text": "Grupo só de avisos: apenas os admins postam. Dá para silenciar."
+          "icon": "chat",
+          "title": "Sem spam",
+          "text": "Grupo só de avisos: só os admins postam ofertas."
+        },
+        {
+          "icon": "exit",
+          "title": "Sai quando quiser",
+          "text": "Sem cadastro, sem compromisso. Um toque e pronto."
         }
       ],
       "steps": [
         {
-          "title": "Toque no botão",
-          "text": "O convite abre direto no WhatsApp. Leva uns 5 segundos."
+          "title": "Entra no grupo",
+          "text": "Toca no botão verde e confirma no WhatsApp. Leva 5 segundos."
         },
         {
-          "title": "Entre no grupo",
-          "text": "Confirme a entrada. Não pedimos cadastro nem dados."
+          "title": "Recebe os achados",
+          "text": "Ofertas com foto, preço antigo e preço novo, já conferidas."
         },
         {
-          "title": "Receba e compre na loja",
-          "text": "Gostou de um achadinho? Toque no link e compre direto na loja oficial."
+          "title": "Compra antes de acabar",
+          "text": "Gostou? Toca no link e compra direto na loja oficial."
         }
       ],
       "preview": {
@@ -92,7 +107,8 @@
             "store": "Amazon",
             "alt": "Hub USB 3.0 de 4 portas em alumínio"
           }
-        ]
+        ],
+        "title": "Exemplo real do grupo"
       },
       "trust": {
         "title": "Transparência antes de você entrar",
@@ -104,6 +120,10 @@
           "Preços e estoque mudam rápido. Confirme na loja antes de comprar."
         ],
         "faq": [
+          {
+            "q": "É grátis mesmo?",
+            "a": "Sim. Entrar e ficar no grupo não custa nada."
+          },
           {
             "q": "Vou receber muita mensagem?",
             "a": "Só achados selecionados. Você pode silenciar o grupo e olhar quando quiser, ou sair a qualquer momento."
@@ -124,21 +144,105 @@
       },
       "final": {
         "headline": "A Black Friday não espera. Os achados também não.",
-        "text": "Entre agora e receba as primeiras ofertas antes de esgotar.",
+        "text": "Entra agora e recebe as primeiras ofertas antes de esgotar.",
         "cta": "Entrar no grupo grátis"
       },
       "ab": {
         "$comment": "Índice 0 é o padrão pré-renderizado. Troque pela URL: ?h=1&cta=2 (sem JS, mostra o padrão). O ?c= é do rótulo do conjunto de anúncios (contagem).",
         "headlines": [
-          "Achadinhos da Black Friday, conferidos, direto no seu WhatsApp.",
+          "Os melhores achadinhos da Black Friday direto no seu WhatsApp.",
           "Receba achadinhos da Black Friday no WhatsApp, com preço conferido.",
           "Pare de garimpar: as ofertas da Black Friday chegam no seu WhatsApp."
         ],
         "ctas": [
-          "Entrar no grupo grátis",
+          "Quero entrar no grupo",
           "Receber ofertas no WhatsApp",
           "Quero os achadinhos"
         ]
+      },
+      "marquee": [
+        "Black Friday · 27/11",
+        "Ofertas conferidas",
+        "Grupo 100% grátis",
+        "Só lojas oficiais",
+        "Sai quando quiser"
+      ],
+      "countdown": {
+        "label": "A Black Friday começa em",
+        "labelLive": "É hoje! As ofertas estão no grupo"
+      },
+      "categories": [
+        "Celulares",
+        "TVs",
+        "Eletroportáteis",
+        "Fones e áudio",
+        "Informática",
+        "Games",
+        "Beleza e perfumes",
+        "Casa e cozinha"
+      ],
+      "bestsellers": {
+        "$comment": "Produtos reais do Mercado Livre, campeões de venda nesta Black (selos e preços no Pix vistos na loja em 13/11/2026). Atualize preço e data quando trocar. heroPicks são os índices que aparecem nos cartões do hero. Sem link: o único destino da página é o grupo.",
+        "eyebrow": "O que mais vende na Black",
+        "title": "Os campeões da Black Friday",
+        "intro": "Os mais vendidos do Mercado Livre nesta Black, com o preço que estava na loja. Quando um deles cai de preço de verdade, o aviso chega no grupo.",
+        "heroLabel": "Os mais vendidos da Black chegam assim",
+        "heroSticker": [
+          "Até",
+          "22%",
+          "off"
+        ],
+        "heroPicks": [
+          0,
+          2
+        ],
+        "items": [
+          {
+            "image": "assets/img/top-ps5-slim.webp",
+            "alt": "Caixa do PlayStation 5 Slim Digital branco com Astro Bot e Gran Turismo 7, ao lado do console e do controle",
+            "name": "Console PlayStation 5 Slim Digital + Astro Bot e Gran Turismo 7",
+            "short": "PlayStation 5 Slim",
+            "badge": "1º em consoles",
+            "sold": "+10 mil vendidos",
+            "oldPrice": "de R$ 4.599,90",
+            "price": "R$ 4.369,90",
+            "off": "-5%"
+          },
+          {
+            "image": "assets/img/top-gta6-ps5.webp",
+            "alt": "Capa do jogo Grand Theft Auto VI para PlayStation 5",
+            "name": "Grand Theft Auto VI para PlayStation 5",
+            "short": "GTA VI (PS5)",
+            "badge": "1º em video games",
+            "sold": "+10 mil vendidos",
+            "oldPrice": "de R$ 449,90",
+            "price": "R$ 418,41",
+            "off": "-6%"
+          },
+          {
+            "image": "assets/img/top-notebook-lenovo.webp",
+            "alt": "Notebook Lenovo IdeaPad cinza aberto",
+            "name": "Notebook Lenovo IdeaPad Core 3, 8 GB, SSD 128 GB, 15,3\" Full HD",
+            "short": "Notebook Lenovo",
+            "badge": "Oferta imperdível",
+            "sold": "+100 vendidos",
+            "oldPrice": "de R$ 3.999,00",
+            "price": "R$ 3.114,57",
+            "off": "-22%"
+          },
+          {
+            "image": "assets/img/top-jogo-de-cama.webp",
+            "alt": "Cama queen arrumada com jogo de cama branco",
+            "name": "Jogo de cama Queen Buddemeyer Cotton Essential, branco",
+            "short": "Jogo de cama Queen",
+            "badge": "1º em lençóis",
+            "sold": "+1.000 vendidos",
+            "oldPrice": "de R$ 329,90",
+            "price": "R$ 259,90",
+            "off": "-21%"
+          }
+        ],
+        "label": "Preços no Pix vistos no Mercado Livre em 13/11/2026. Preço e estoque mudam a qualquer momento: confira na loja."
       }
     },
     {

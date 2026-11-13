@@ -5,7 +5,7 @@ Página estática, pré-renderizada, sem frameworks, publicada em https://radard
 ```
 content.json         ← TUDO que muda por campanha/nicho (textos, link, IDs, A/B)
 build.js             ← node build.js  (Node 18+, sem dependências)
-src/template.html    ← template da página longa (/)
+src/template.html    ← template da página longa (/), identidade v2 de 13/11/2026
 src/styles.css       ← tokens e estilos da página longa
 src/template-hero.html ← template da página só hero (/grupo), para página com "layout": "hero"
 src/hero.css         ← estilos da página só hero (o build embute no HTML dela)
@@ -61,6 +61,7 @@ A comparação entre a página longa (`/`) e a só hero (`/grupo`) é feita por 
 - **Reserva "Não abriu o WhatsApp? Toque aqui"** (`data-reserva`): mesmo convite, não conta e não força o app.
 
 ## Publicações
+- **13/11/2026 (redesenho):** página longa (`/`) na identidade v2 (prancha "Landing page — entrar no grupo" do arquivo `Achadinhos Black — Identidade Visual.html`): faixa corrida, botão no topo (`data-cta="topo"`), contagem regressiva, vitrine amarela e a seção "Os campeões da Black Friday" com 4 mais vendidos reais do Mercado Livre (preços no Pix de 13/11/2026, em `bestsellers` no `content.json`; atualize preço e data ao trocar). Publicar `dist/index.html`, `dist/styles.css` e `dist/assets/img/top-*.webp`.
 - **13/11/2026 (a publicar):** atalho `whatsapp://` desligado. Publicar `dist/main.js`, `dist/grupo.html` e `dist/index.html` (as duas páginas só por causa do `?v=` novo do `main.js`), por TUS. Conferir no ar por hash e que um toque continua aparecendo no resumo do `contar.php`.
 - **10/11/2026, 17h37:** página só hero `grupo.html` (`/grupo`), `main.js` (envio do `a` e retorno do toque) e `index.html` (só o `?v=` novo), por TUS. Conferido no ar por hash; um toque de teste em cada página gravou `c` e `a` (`BLACK-teste-A`, `BLACK-teste-B`).
 - **10/11/2026:** `contar.php` (com `hero-b`, as origens das páginas novas dos outros sites, `a`, `h` e `reserva`), `entrar.php` e `privacidade.html` de `dist/`, por TUS. O `contar.php` que estava no ar era anterior ao `hero-b`. A landing (`index.html`) não mudou.

@@ -32,49 +32,96 @@
 <script src="main.js?v={{version}}" defer></script>
 </head>
 <body>
+<div class="marquee" role="note" aria-label="{{marqueeLabel}}">
+  <div class="marquee__track" aria-hidden="true">{{marquee}}{{marquee}}</div>
+</div>
+
 <header class="top wrap">
   {{logo}}
-  <p class="pill pill--urgent">{{eventLabel}}</p>
+  <a class="cta-ghost" href="{{inviteUrl}}" data-cta="topo" rel="noopener">{{iconWhatsapp}}<span>{{topCta}}</span></a>
 </header>
 
 <main id="conteudo">
-  <section class="hero wrap" aria-labelledby="titulo">
-    <div class="hero__text">
-      <p class="pill pill--ok">{{iconCheck}}{{heroEyebrow}}</p>
-      <h1 id="titulo" data-ab="headline">{{heroHeadline}}</h1>
-      <p class="hero__sub">{{heroSub}}</p>
-      <a class="cta cta--lg" id="cta-hero" href="{{inviteUrl}}" data-cta="hero" rel="noopener">{{iconWhatsapp}}<span data-ab="cta">{{heroCta}}</span></a>
-      <p class="micro">{{heroMicro}}</p>
-      <p class="reserva">Não abriu o WhatsApp? <a href="{{inviteUrl}}" data-reserva>Toque aqui<span class="visually-hidden"> para abrir o convite do grupo</span></a></p>
+  <section class="hero" aria-labelledby="titulo">
+    <span class="hero__ghost" aria-hidden="true">BLACK</span>
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>{{heroEyebrow}}</p>
+        <h1 id="titulo" data-ab="headline">{{heroHeadline}}</h1>
+        <p class="hero__sub">{{heroSub}} <strong>{{heroSubStrong}}</strong></p>
+
+        <div class="countdown" data-countdown="{{eventIso}}" data-live-label="{{countdownLive}}">
+          <p class="countdown__label" data-cd-label>{{countdownLabel}}</p>
+          <ol class="countdown__boxes" role="list" data-cd-boxes>
+            <li><span data-cd="d">--</span><small>dias</small></li>
+            <li><span data-cd="h">--</span><small>horas</small></li>
+            <li><span data-cd="m">--</span><small>min</small></li>
+            <li class="is-hot"><span data-cd="s">--</span><small>seg</small></li>
+          </ol>
+        </div>
+        {{countdownScript}}
+
+        <a class="cta cta--hero" id="cta-hero" href="{{inviteUrl}}" data-cta="hero" rel="noopener">{{iconWhatsapp}}<span data-ab="cta">{{heroCta}}</span>{{iconArrow}}</a>
+        <ul class="checks" role="list">
+{{heroBadges}}
+        </ul>
+        <p class="reserva">Não abriu o WhatsApp? <a href="{{inviteUrl}}" data-reserva>Toque aqui<span class="visually-hidden"> para abrir o convite do grupo</span></a></p>
+        <p class="proof"><span class="proof__icon">{{iconUsers}}</span><span><strong>{{heroProof}}</strong> {{heroProofText}}</span></p>
+      </div>
+
+      <aside class="showcase" aria-labelledby="t-vitrine">
+        {{showcaseArt}}
+        <div class="showcase__head">
+          <h2 id="t-vitrine" class="showcase__title">{{showcaseLabel}}</h2>
+          <p class="sticker" aria-hidden="true">{{showcaseSticker}}</p>
+        </div>
+{{heroCards}}
+        <p class="showcase__seal">{{iconCheck}}Preços do Mercado Livre em 13/11</p>
+      </aside>
     </div>
-    {{heroArt}}
   </section>
   {{abScript}}
 
-  <section class="section wrap" aria-labelledby="t-beneficios">
+  <section class="strip" aria-labelledby="t-beneficios">
     <h2 id="t-beneficios" class="visually-hidden">Por que entrar</h2>
-    <ul class="benefits" role="list">
+    <ul class="wrap benefits" role="list">
 {{benefits}}
     </ul>
   </section>
 
-  <section class="section wrap how" aria-labelledby="t-como">
-    <div>
-      <h2 id="t-como">Como funciona</h2>
-      <ol class="steps" role="list">
-{{steps}}
-      </ol>
-    </div>
+  <section class="section wrap" id="mais-vendidos" aria-labelledby="t-top">
+    <p class="kicker">{{bestEyebrow}}</p>
+    <h2 id="t-top">{{bestTitle}}</h2>
+    <p class="section__intro">{{bestIntro}}</p>
+    <ol class="tops" role="list">
+{{bestsellers}}
+    </ol>
+    <p class="tops__label">{{bestLabel}}</p>
 {{preview}}
   </section>
 
-  <section class="section wrap trust" aria-labelledby="t-confianca">
-    <h2 id="t-confianca">{{trustTitle}}</h2>
-    <ul class="trust__list" role="list">
-{{trustPoints}}
+  <section class="section wrap" aria-labelledby="t-como">
+    <h2 id="t-como">Como funciona</h2>
+    <ol class="steps" role="list">
+{{steps}}
+    </ol>
+    <ul class="chips" role="list" aria-label="Categorias de ofertas">
+{{categories}}
     </ul>
-    <div class="faq">
+  </section>
+
+  <section class="section wrap faqwrap" aria-labelledby="t-faq">
+    <div>
+      <h2 id="t-faq">Perguntas rápidas</h2>
+      <div class="faq">
 {{faq}}
+      </div>
+    </div>
+    <div class="trust">
+      <h2 class="trust__title">{{trustTitle}}</h2>
+      <ul class="trust__list" role="list">
+{{trustPoints}}
+      </ul>
     </div>
   </section>
 

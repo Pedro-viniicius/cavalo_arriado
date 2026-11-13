@@ -77,9 +77,9 @@ test("main.js: atalho whatsapp:// desligado de vez (13/11/2026); só ?app=1 liga
   assert.match(js, /var ligado = ABRIR_NO_APP \|\| new URLSearchParams\(location\.search\)\.get\("app"\) === "1";/);
 });
 
-test("index.html: os três botões de sempre, sem o retorno visual da página nova", () => {
+test("index.html: o botão do topo e os três de sempre, sem o retorno visual da página nova", () => {
   const html = ler("index.html");
-  assert.deepEqual([...html.matchAll(/data-cta="([^"]+)"/g)].map((m) => m[1]), ["hero", "final", "sticky"]);
+  assert.deepEqual([...html.matchAll(/data-cta="([^"]+)"/g)].map((m) => m[1]), ["topo", "hero", "final", "sticky"]);
   assert.doesNotMatch(html, /data-cta-texto|data-abrindo/);
   assert.match(html, /<link rel="stylesheet" href="styles\.css\?v=/);
 });

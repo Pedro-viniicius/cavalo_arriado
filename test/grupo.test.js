@@ -71,6 +71,12 @@ test("grupo.html: nada vem de fora do site e os SVGs são decorativos", () => {
   for (const s of svgs) assert.match(s, /aria-hidden="true"/);
 });
 
+test("main.js: atalho whatsapp:// desligado de vez (13/11/2026); só ?app=1 liga, para teste", () => {
+  const js = fs.readFileSync(path.join(DIST, "main.js"), "utf8");
+  assert.match(js, /\n  var ABRIR_NO_APP = false;\n/);
+  assert.match(js, /var ligado = ABRIR_NO_APP \|\| new URLSearchParams\(location\.search\)\.get\("app"\) === "1";/);
+});
+
 test("index.html: os três botões de sempre, sem o retorno visual da página nova", () => {
   const html = ler("index.html");
   assert.deepEqual([...html.matchAll(/data-cta="([^"]+)"/g)].map((m) => m[1]), ["hero", "final", "sticky"]);
@@ -170,7 +176,7 @@ function subirServidor() {
   return new Promise((ok) => servidor.listen(0, "127.0.0.1", () => ok({ estado, servidor, base: `http://127.0.0.1:${servidor.address().port}` })));
 }
 
-function rodarChrome(chrome, perfil, url) {
+function rodarChrome(chrome, perfil, url, ua) {
   return new Promise((ok, falha) => {
     const p = spawn(chrome, [
       "--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-extensions",
@@ -178,7 +184,7 @@ function rodarChrome(chrome, perfil, url) {
       // Só 127.0.0.1 resolve: nem o convite nem o site em produção são alcançados pelo teste.
       "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
       `--user-data-dir=${perfil}`, "--window-size=1600,1200", "--hide-scrollbars",
-      "--virtual-time-budget=8000", "--dump-dom", url,
+      "--virtual-time-budget=8000", "--dump-dom", ...(ua ? [`--user-agent=${ua}`] : []), url,
     ], { stdio: "ignore" });
     const limite = setTimeout(() => p.kill("SIGKILL"), 45000);
     p.on("error", falha);
@@ -194,9 +200,9 @@ test("no navegador", { skip: chrome ? false : "sem Chrome ou Chromium (defina CH
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), "langeblack-teste-"));
   t.after(() => { servidor.close(); fs.rmSync(perfil, { recursive: true, force: true }); });
 
-  async function abrir(caminho, roteiro, [larg, alt] = [390, 844]) {
+  async function abrir(caminho, roteiro, [larg, alt] = [390, 844], ua) {
     Object.assign(estado, { roteiro, toques: [], relato: null });
-    await rodarChrome(chrome, perfil, `${base}/__moldura?larg=${larg}&alt=${alt}&src=${encodeURIComponent(caminho)}`);
+    await rodarChrome(chrome, perfil, `${base}/__moldura?larg=${larg}&alt=${alt}&src=${encodeURIComponent(caminho)}`, ua);
     assert.ok(estado.relato, `a página ${caminho} não devolveu o relato`);
     return { relato: estado.relato, toques: estado.toques, corpos: estado.toques.map((x) => x.corpo) };
   }
@@ -223,6 +229,15 @@ test("no navegador", { skip: chrome ? false : "sem Chrome ou Chromium (defina CH
     // O retorno visual é só da página nova: aqui o rótulo não muda.
     assert.equal(comUtm.relato.rotuloNoToque, comUtm.relato.rotuloAntes);
     assert.equal(comUtm.relato.paginaSegurou, false);
+  });
+
+  await t.test("navegador do Instagram: o toque vai direto ao https (atalho whatsapp:// desligado desde 13/11/2026) e conta uma vez", async () => {
+    const INSTAGRAM = "Mozilla/5.0 (Linux; Android 14; SM-A145M) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0 Mobile Safari/537.36 Instagram 330.0.0.0 Android";
+    for (const [caminho, alvo, origem] of [["/grupo", 'a[data-cta="hero-b"]', "hero-b"], ["/", "#cta-hero", "hero"]]) {
+      const { corpos, relato } = await abrir(caminho, { tocar: alvo }, [390, 844], INSTAGRAM);
+      assert.equal(relato.paginaSegurou, false, `${caminho}: a página segurou o toque (tentou o whatsapp://)`);
+      assert.deepEqual(corpos, [JSON.stringify({ origem })]);
+    }
   });
 
   await t.test("(d) o link reserva não conta", async () => {

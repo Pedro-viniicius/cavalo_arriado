@@ -132,10 +132,15 @@
    whatsapp://chat/?code=<convite> (o mesmo endereço da página de convite do WhatsApp) e, se a página
    continuar visível 2,5 s depois, segue para o https. Os toques seguintes vão direto ao https.
    Este ouvinte vem depois da contagem e do evento. Sem JS, fora desses navegadores, na reserva ou
-   com ABRIR_NO_APP = false (exceto com ?app=1), nada muda. ---------- */
+   com ABRIR_NO_APP = false (exceto com ?app=1), nada muda.
+   DESLIGADO desde 13/11/2026: no navegador do Instagram/Facebook o whatsapp:// costuma falhar, a
+   página fica parada 2,5 s e a pessoa desiste (só 7–11% de quem tocava entrava no grupo). Agora o
+   toque vai direto ao https://chat.whatsapp.com/… (a contagem continua antes, no ouvinte acima).
+   O ?app=1 segue ligando o atalho só para teste manual. Na Desejo de Menina e na Tech o atalho
+   alterna por dia (teste A/B iniciado em 13/11/2026). ---------- */
 (function () {
   "use strict";
-  var ABRIR_NO_APP = true;
+  var ABRIR_NO_APP = false;
   var NAVEGADOR_DO_APP = /\b(?:Instagram|FBAN|FBAV|FB_IAB|FBIOS)\b/;
   var ligado = ABRIR_NO_APP || new URLSearchParams(location.search).get("app") === "1";
   var tentouApp = false;

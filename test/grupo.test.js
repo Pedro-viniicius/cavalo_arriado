@@ -29,15 +29,25 @@ test("grupo.html: um h1 e só três links (botão hero-b, reserva e privacidade)
   assert.match(html, /<html lang="pt-BR"/);
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
   assert.deepEqual(html.match(/<a\s[^>]*>/g), [
-    `<a class="cta" href="${CONVITE}" data-cta="hero-b" rel="noopener">`,
+    `<a class="cta cta--hero" href="${CONVITE}" data-cta="hero-b" rel="noopener">`,
     `<a href="${CONVITE}" data-reserva>`,
     `<a href="/privacidade">`,
   ]);
-  assert.doesNotMatch(html, /<(button|input|form|select|textarea|iframe|img|picture|video)\b/);
-  assert.match(html, /<h1><span class="l">A Black<\/span> <span class="l">no seu<\/span> <span class="l"><span class="hl">WhatsApp\.<\/span><\/span><\/h1>/);
+  assert.doesNotMatch(html, /<(button|input|form|select|textarea|iframe|picture|video)\b/);
+  // O logo não é link e não há botão no topo nem barra fixa: nada concorre com o botão do grupo.
+  assert.doesNotMatch(html, /data-cta="(topo|sticky|hero|final)"/);
+  assert.match(html, /<h1 id="titulo"><span class="l">A <span class="hl">Black<\/span><\/span> <span class="l">no seu<\/span> <span class="l"><span class="accent">WhatsApp<\/span>\.<\/span><\/h1>/);
   assert.match(html, /<span data-cta-texto data-abrindo="Abrindo o WhatsApp…">Entrar no grupo grátis<\/span>/);
   for (const selo of ["100% grátis", "Sai quando quiser", "+2.000 ofertas garimpadas"]) assert.ok(html.includes(`${selo}</li>`), selo);
   assert.ok(html.includes(content.site.legal.affiliateNotice), "aviso de afiliado no rodapé");
+  // Mesmo visual do hero da página longa: faixa corrida, selo, contagem e a vitrine com os dois
+  // mais vendidos (imagens reais, não clicáveis).
+  for (const parte of ['class="marquee"', 'class="hero__ghost"', 'class="eyebrow"', 'data-countdown="2026-11-27"', 'class="showcase"', 'class="sticker"']) assert.ok(html.includes(parte), parte);
+  const index = ler("index.html");
+  const cartoes = (h) => [...h.matchAll(/<div class="pcard pcard--(?:dark|light)">[\s\S]*?<\/div><\/div>/g)].map((m) => m[0]);
+  assert.equal(cartoes(html).length, 2);
+  assert.deepEqual(cartoes(html), cartoes(index));
+  assert.equal(/<div class="marquee__track"[^>]*>([\s\S]*?)<\/div>/.exec(html)[1], /<div class="marquee__track"[^>]*>([\s\S]*?)<\/div>/.exec(index)[1]);
   assert.match(html, /Não somos o Mercado Livre nem a Amazon: pagamento, entrega e garantia são da própria loja\./);
 });
 
@@ -66,6 +76,16 @@ test("grupo.html: nada vem de fora do site e os SVGs são decorativos", () => {
     ["assets/fonts/archivo-expanded-black.woff2", "assets/fonts/archivo-latin.woff2"]);
   assert.deepEqual([...html.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]),
     ['"assets/fonts/archivo-expanded-black.woff2"', '"assets/fonts/archivo-latin.woff2"']);
+  // A fonte de texto continua optional (CLS zero); o @font-face da página longa não entra.
+  assert.equal((html.match(/@font-face/g) || []).length, 2);
+  assert.match(html, /font-family:"Archivo";src:[^}]*font-display:optional/);
+  // Imagens: só as da vitrine, do próprio site, com tamanho declarado.
+  const imgs = [...html.matchAll(/<img\s[^>]*>/g)].map((m) => m[0]);
+  assert.equal(imgs.length, 2);
+  for (const i of imgs) {
+    assert.match(i, /width="92" height="92"/);
+    assert.ok(fs.existsSync(path.join(DIST, /src="([^"]+)"/.exec(i)[1])), i);
+  }
   const svgs = html.match(/<svg\b[^>]*>/g);
   assert.ok(svgs.length >= 6);
   for (const s of svgs) assert.match(s, /aria-hidden="true"/);
@@ -106,11 +126,9 @@ function NO_NAVEGADOR() {
     document.fonts.ready.then(function () {
       var raiz = document.documentElement;
       relato.janela = { larg: window.innerWidth, alt: window.innerHeight, rolagemLarg: raiz.scrollWidth, rolagemAlt: raiz.scrollHeight };
-      relato.caixas = { cta: caixa("a[data-cta]"), selos: caixa(".selos"), reserva: caixa("a[data-reserva]"), texto: caixa(".texto"), etiqueta: caixa(".arte svg"), h1: caixa("h1"), selo: caixa(".selo"), logo: caixa(".logo__p") };
+      relato.caixas = { cta: caixa("a[data-cta]"), selos: caixa(".checks"), reserva: caixa("a[data-reserva]"), texto: caixa(".hero__text"), vitrine: caixa(".showcase"), h1: caixa("h1"), linhas: Array.from(document.querySelectorAll("h1 .l")).map(function (l) { return l.scrollWidth; }), contagem: caixa(".countdown__boxes") };
       relato.fontes = Array.from(document.fonts).map(function (f) { return f.family.replace(/"/g, "") + ": " + f.status; });
       var rotulo = document.querySelector("a[data-cta] [data-cta-texto]") || document.querySelector("a[data-cta] span");
-      // Largura do rótulo em "em": diz qual fonte foi de fato usada (Archivo 700 dá ~14,0 em).
-      relato.rotuloEm = rotulo.getBoundingClientRect().width / parseFloat(getComputedStyle(rotulo).fontSize);
       relato.cls = cls;
       var alvo = R.tocar && document.querySelector(R.tocar);
       if (!alvo) return enviar();
@@ -281,26 +299,24 @@ test("no navegador", { skip: chrome ? false : "sem Chrome ou Chromium (defina CH
       assert.ok(r.caixas.reserva.base <= tamanho[1], "reserva na primeira tela");
       assert.ok(r.caixas.cta.alt >= 48 && r.caixas.cta.larg >= tamanho[0] - 48, `área de toque: ${r.caixas.cta.larg}×${r.caixas.cta.alt}`);
       assert.ok(r.caixas.reserva.alt >= 44, "área de toque da reserva");
-      // O título cabe na largura útil e a etiqueta grande não passa por trás dele nem do selo.
+      // O título cabe na largura útil (cada linha inteira, sem quebrar) e a contagem fica numa linha só.
       assert.ok(r.caixas.h1.dir <= tamanho[0] && r.caixas.texto.dir <= tamanho[0]);
-      // (O desenho da etiqueta começa a 10% da largura da caixa do SVG: a ponta esquerda.)
-      const pontaDaEtiqueta = r.caixas.etiqueta.esq + 0.1 * r.caixas.etiqueta.larg;
-      assert.ok(r.caixas.etiqueta.base <= r.caixas.h1.topo, "etiqueta acima do título");
-      assert.ok(pontaDaEtiqueta >= r.caixas.selo.dir, "etiqueta à direita do selo");
-      assert.ok(pontaDaEtiqueta >= r.caixas.logo.dir || r.caixas.etiqueta.topo >= r.caixas.logo.base, "etiqueta à direita do logo");
+      for (const l of r.caixas.linhas) assert.ok(l <= tamanho[0] - 32, `linha do título com ${l} px`);
+      assert.ok(r.caixas.contagem.alt < 60, `contagem em mais de uma linha: ${r.caixas.contagem.alt} px`);
+      // A vitrine vem depois do botão (prova, abaixo dele), sem rolagem lateral.
+      assert.ok(r.caixas.vitrine.topo > r.caixas.reserva.base);
       assert.deepEqual(r.fontes.sort(), ["Archivo Expanded: loaded", "Archivo: loaded"]);
-      assert.ok(Math.abs(r.rotuloEm - 14.03) < 0.15, `o rótulo do botão não está em Archivo 700: ${r.rotuloEm} em`);
       assert.equal(r.cls, 0);
     });
   }
 
-  await t.test("desktop 1440×900: duas colunas, tudo numa tela", async () => {
+  await t.test("desktop 1440×900: duas colunas, o hero inteiro na primeira tela", async () => {
     const { relato: r } = await abrir("/grupo", {}, [1440, 900]);
     assert.ok(r.janela.rolagemLarg <= 1440);
-    assert.ok(r.janela.rolagemAlt <= 900, `altura da página: ${r.janela.rolagemAlt}`);
-    assert.ok(r.caixas.etiqueta.esq >= r.caixas.texto.dir, "etiqueta na coluna da direita");
+    assert.ok(r.caixas.vitrine.esq >= r.caixas.texto.dir, "vitrine na coluna da direita");
+    for (const k of ["cta", "selos", "reserva", "vitrine"]) assert.ok(r.caixas[k].base <= 900, `${k} abaixo da primeira tela`);
     assert.ok(r.caixas.h1.dir <= r.caixas.texto.dir + 1, "título dentro da coluna");
-    assert.ok(r.caixas.cta.alt >= 80 && r.caixas.cta.larg <= 500);
+    assert.ok(r.caixas.cta.alt >= 72 && r.caixas.cta.larg <= 560);
     assert.equal(r.cls, 0);
   });
 });

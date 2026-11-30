@@ -32,32 +32,62 @@
 <script type="application/json" id="page-config">{{configJson}}</script>
 <script src="main.js?v={{version}}" defer></script>
 </head>
-<body>
-<div class="pagina">
-  <header class="topo">
-    {{logo}}
-  </header>
+<body class="so-hero">
+<div class="marquee" role="note" aria-label="{{marqueeLabel}}">
+  <div class="marquee__track" aria-hidden="true">{{marquee}}{{marquee}}</div>
+</div>
 
-  <main class="hero" id="conteudo">
-    <div class="arte" aria-hidden="true">{{tag}}</div>
-    <div class="texto">
-      <p class="selo">{{eventLabel}}</p>
-      <h1>{{heroHeadline}}</h1>
-      <p class="sub">{{heroSub}}</p>
-      <a class="cta" href="{{inviteUrl}}" data-cta="hero-b" rel="noopener">{{iconZap}}<span data-cta-texto data-abrindo="{{heroCtaOpening}}">{{heroCta}}</span><span class="vh"> (abre o WhatsApp)</span></a>
-      <ul class="selos" role="list">
+<header class="top wrap">
+  {{logo}}
+</header>
+
+<main id="conteudo">
+  <section class="hero" aria-labelledby="titulo">
+    <span class="hero__ghost" aria-hidden="true">BLACK</span>
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>{{heroEyebrow}}</p>
+        <h1 id="titulo">{{heroHeadline}}</h1>
+        <p class="hero__sub">{{heroSub}}</p>
+
+        <div class="countdown" data-countdown="{{eventIso}}" data-live-label="{{countdownLive}}">
+          <p class="countdown__label" data-cd-label>{{countdownLabel}}</p>
+          <ol class="countdown__boxes" role="list" data-cd-boxes>
+            <li><span data-cd="d">--</span><small>dias</small></li>
+            <li><span data-cd="h">--</span><small>horas</small></li>
+            <li><span data-cd="m">--</span><small>min</small></li>
+            <li class="is-hot"><span data-cd="s">--</span><small>seg</small></li>
+          </ol>
+        </div>
+        {{countdownScript}}
+
+        <a class="cta cta--hero" href="{{inviteUrl}}" data-cta="hero-b" rel="noopener">{{iconWhatsapp}}<span data-cta-texto data-abrindo="{{heroCtaOpening}}">{{heroCta}}</span><span class="visually-hidden"> (abre o WhatsApp)</span>{{iconArrow}}</a>
+        <ul class="checks" role="list">
 {{badges}}
-      </ul>
-      <p class="reserva">Não abriu o WhatsApp? <a href="{{inviteUrl}}" data-reserva>Toque aqui<span class="vh"> para abrir o convite do grupo</span></a></p>
-      <p class="vh" aria-live="polite" data-aviso-abrindo></p>
-    </div>
-  </main>
+        </ul>
+        <p class="reserva">Não abriu o WhatsApp? <a href="{{inviteUrl}}" data-reserva>Toque aqui<span class="visually-hidden"> para abrir o convite do grupo</span></a></p>
+        <p class="visually-hidden" aria-live="polite" data-aviso-abrindo></p>
+      </div>
 
-  <footer class="rodape">
+      <aside class="showcase" aria-labelledby="t-vitrine">
+        {{showcaseArt}}
+        <div class="showcase__head">
+          <h2 id="t-vitrine" class="showcase__title">{{showcaseLabel}}</h2>
+          <p class="sticker" aria-hidden="true">{{showcaseSticker}}</p>
+        </div>
+{{heroCards}}
+        <p class="showcase__seal">{{iconCheck}}{{showcaseSeal}}</p>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__legal">
     <p>{{storesNotice}}</p>
     <p>{{affiliateNotice}}</p>
-    <p class="rodape__link"><a href="{{privacyUrl}}">Política de privacidade</a></p>
-  </footer>
-</div>
+    <p><a href="{{privacyUrl}}">Política de privacidade</a></p>
+  </div>
+</footer>
 </body>
 </html>

@@ -246,7 +246,7 @@
       }
     },
     {
-      "$comment": "Página só hero (/grupo): um hero e um único botão, para anúncio. layout hero usa src/template-hero.html + src/hero.css. O convite vem da página de inviteFrom (um endereço só para o grupo). O selo do topo é o site.eventLabel. Os textos ficam em caixa normal aqui; a caixa alta é do CSS. O botão conta como hero-b no contar.php.",
+      "$comment": "Página só hero (/grupo): um hero e um único botão, para anúncio, com o mesmo visual do hero da página longa. layout hero usa src/template-hero.html + styles.css + src/hero.css (embutidos). O convite, a faixa corrida, a contagem e a vitrine vêm da página de inviteFrom (um lugar só). headlineLines: uma linha do título por item (não quebra); headlineHighlight vai na faixa amarela e headlineAccent em verde. O botão conta como hero-b no contar.php.",
       "slug": "grupo",
       "layout": "hero",
       "niche": "geral",
@@ -258,12 +258,14 @@
         "robots": "noindex,follow"
       },
       "hero": {
+        "eyebrow": "Esquenta Black Friday",
         "headlineLines": [
           "A Black",
           "no seu",
           "WhatsApp."
         ],
-        "headlineHighlight": "WhatsApp.",
+        "headlineHighlight": "Black",
+        "headlineAccent": "WhatsApp",
         "subheadline": "Ofertas conferidas de lojas que você já conhece, como Mercado Livre e Amazon.",
         "cta": "Entrar no grupo grátis",
         "ctaOpening": "Abrindo o WhatsApp…",

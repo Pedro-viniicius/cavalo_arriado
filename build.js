@@ -12,10 +12,15 @@ const DIST = path.join(ROOT, "dist");
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, "content.json"), "utf8"));
 const template = fs.readFileSync(path.join(SRC, "template.html"), "utf8");
 const templateHero = fs.readFileSync(path.join(SRC, "template-hero.html"), "utf8");
-// CSS da página só hero, embutido no HTML: tira comentários e espaços que não fazem falta.
-const heroCss = fs.readFileSync(path.join(SRC, "hero.css"), "utf8")
+// CSS da página só hero, embutido no HTML (sem requisição extra): o styles.css da página longa
+// (mesma identidade, uma fonte só), sem os @font-face dele, mais o hero.css com as fontes e o que
+// muda na página de um botão só. Tira comentários e espaços que não fazem falta.
+const minCss = (css) => css
   .replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ")
-  .replace(/ ?([{};,]) ?/g, "$1").replace(/: /g, ":").replace(/;}/g, "}").trim();
+  .replace(/ ?([{};,>]) ?/g, "$1").replace(/: /g, ":").replace(/;}/g, "}").trim();
+const heroCss = minCss(
+  fs.readFileSync(path.join(SRC, "styles.css"), "utf8").replace(/@font-face\s*\{[^}]*\}/g, "") +
+  fs.readFileSync(path.join(SRC, "hero.css"), "utf8"));
 const version = Date.now().toString(36);
 
 const esc = (s) => String(s ?? "")
@@ -80,6 +85,29 @@ function headline(text, hl, accent) {
   return i < 0 ? t : t.slice(0, i) + `<span class="accent">${w}</span>` + t.slice(i + w.length);
 }
 
+/* ---------- Partes do hero que as duas páginas usam ---------- */
+const marqueeOf = (items) => `<span class="marquee__set">${items.map((t) => `<span>${esc(t)}</span><span>✦</span>`).join("")}</span>`;
+
+const prodImg = (it, cls, size) => it.image
+  ? `<img class="${cls}" src="${esc(it.image)}" alt="${esc(it.alt || it.name)}" width="${size}" height="${size}" loading="${cls === "pcard__img" ? "eager" : "lazy"}" decoding="async">`
+  : `<span class="${cls}">${PRODUCTS[it.icon] || ICONS.check}</span>`;
+
+// Os dois cartões da vitrine amarela (heroPicks): o escuro flutua, o claro fica inclinado.
+const heroCardsOf = (best) => best.heroPicks.map((n, i) => {
+  const it = best.items[n];
+  const flag = i === 0
+    ? `<span class="badge badge--accent">${esc(it.off)}</span><span class="pcard__ok">✓ ${esc(it.badge)}</span>`
+    : `<span class="badge badge--urgent">${esc(it.badge)}</span><span class="badge badge--dark">${esc(it.off)}</span>`;
+  return `        <div class="pcard pcard--${i === 0 ? "dark" : "light"}">${prodImg(it, "pcard__img", 92)}<div class="pcard__body"><p class="pcard__flags">${flag}</p><p class="pcard__name">${esc(it.short)}</p><p class="pcard__old"><s>${esc(it.oldPrice)}</s></p><p class="pcard__price">${esc(it.price)}</p></div></div>`;
+}).join("\n");
+const stickerOf = (best) => best.heroSticker.map((t) => `<span>${esc(t)}</span>`).join("");
+
+// Contagem regressiva até a data real do evento: preenchida já na leitura do HTML (sem salto) e a
+// cada segundo. Sem JS, fica o rótulo e os "--".
+const countdownScript = `<script>(function(){var r=document.querySelector("[data-countdown]");if(!r)return;var t=Date.parse(r.getAttribute("data-countdown")+"T00:00:00-03:00"),q=function(k){return r.querySelector('[data-cd="'+k+'"]')},p=function(n){return String(n).padStart(2,"0")},id;
+function f(){var s=Math.max(0,Math.floor((t-Date.now())/1e3));if(!s){r.querySelector("[data-cd-label]").textContent=r.getAttribute("data-live-label");r.querySelector("[data-cd-boxes]").hidden=true;clearInterval(id);return}
+q("d").textContent=p(Math.floor(s/86400));q("h").textContent=p(Math.floor(s%86400/3600));q("m").textContent=p(Math.floor(s%3600/60));q("s").textContent=p(s%60)}f();id=setInterval(f,1e3)})();</script>`;
+
 function renderPage(site, p) {
   const fill = (s) => String(s).replace(/\{\{(\w+)\}\}/g, (_, k) => p[k] ?? "");
   const benefits = p.benefits.slice(0, 4).map((b) =>
@@ -89,28 +117,14 @@ function renderPage(site, p) {
 
   // Os mais vendidos da Black: grade da seção e os dois cartões da vitrine do hero.
   const best = p.bestsellers;
-  const prodImg = (it, cls, size) => it.image
-    ? `<img class="${cls}" src="${esc(it.image)}" alt="${esc(it.alt || it.name)}" width="${size}" height="${size}" loading="${cls === "pcard__img" ? "eager" : "lazy"}" decoding="async">`
-    : `<span class="${cls}">${PRODUCTS[it.icon] || ICONS.check}</span>`;
   const bestsellers = best.items.map((it, i) =>
     `      <li class="top-item"><span class="top-item__rank" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${prodImg(it, "top-item__img", 160)}<p class="top-item__flags"><span class="badge badge--urgent">${esc(it.badge)}</span><span class="top-item__sold">${esc(it.sold)}</span></p><h3>${esc(it.name)}</h3><p class="top-item__old"><s>${esc(it.oldPrice)}</s> <span class="badge badge--accent">${esc(it.off)}</span></p><p class="top-item__price">${esc(it.price)} <small>no Pix</small></p></li>`).join("\n");
-  const heroCards = best.heroPicks.map((n, i) => {
-    const it = best.items[n];
-    const flag = i === 0
-      ? `<span class="badge badge--accent">${esc(it.off)}</span><span class="pcard__ok">✓ ${esc(it.badge)}</span>`
-      : `<span class="badge badge--urgent">${esc(it.badge)}</span><span class="badge badge--dark">${esc(it.off)}</span>`;
-    return `        <div class="pcard pcard--${i === 0 ? "dark" : "light"}">${prodImg(it, "pcard__img", 92)}<div class="pcard__body"><p class="pcard__flags">${flag}</p><p class="pcard__name">${esc(it.short)}</p><p class="pcard__old"><s>${esc(it.oldPrice)}</s></p><p class="pcard__price">${esc(it.price)}</p></div></div>`;
-  }).join("\n");
+  const heroCards = heroCardsOf(best);
   const heroBadges = p.hero.badges.slice(0, 3).map((t) =>
     `          <li>${ICONS.checkBold}${esc(t)}</li>`).join("\n");
   const categories = (p.categories || []).map((t) => `      <li>${esc(t)}</li>`).join("\n");
-  const marquee = `<span class="marquee__set">${p.marquee.map((t) => `<span>${esc(t)}</span><span>✦</span>`).join("")}</span>`;
+  const marquee = marqueeOf(p.marquee);
 
-  // Contagem regressiva: preenchida já na leitura do HTML (sem salto) e a cada segundo.
-  // Sem JS, fica o rótulo com a data e os "--".
-  const countdownScript = `<script>(function(){var r=document.querySelector("[data-countdown]");if(!r)return;var t=Date.parse(r.getAttribute("data-countdown")+"T00:00:00-03:00"),q=function(k){return r.querySelector('[data-cd="'+k+'"]')},p=function(n){return String(n).padStart(2,"0")},id;
-function f(){var s=Math.max(0,Math.floor((t-Date.now())/1e3));if(!s){r.querySelector("[data-cd-label]").textContent=r.getAttribute("data-live-label");r.querySelector("[data-cd-boxes]").hidden=true;clearInterval(id);return}
-q("d").textContent=p(Math.floor(s/86400));q("h").textContent=p(Math.floor(s%86400/3600));q("m").textContent=p(Math.floor(s%3600/60));q("s").textContent=p(s%60)}f();id=setInterval(f,1e3)})();</script>`;
 
   let preview = "";
   if (p.preview && p.preview.items?.length) {
@@ -172,7 +186,7 @@ if(c){document.querySelectorAll('[data-ab="cta"]').forEach(function(n){n.textCon
     heroBadges, heroProof: esc(p.hero.proof), heroProofText: esc(p.hero.proofText),
     eventIso: esc(site.eventDateIso), countdownLabel: esc(p.countdown.label), countdownLive: esc(p.countdown.labelLive), countdownScript,
     showcaseArt, showcaseLabel: esc(best.heroLabel), heroCards,
-    showcaseSticker: best.heroSticker.map((t) => `<span>${esc(t)}</span>`).join(""),
+    showcaseSticker: stickerOf(best),
     bestEyebrow: esc(best.eyebrow), bestTitle: esc(best.title), bestIntro: esc(best.intro), bestLabel: esc(best.label || ""), bestsellers, categories,
     inviteUrl: esc(p.inviteUrl), abScript,
     benefits, steps, preview, trustTitle: esc(p.trust.title), trustPoints, faq,
@@ -191,29 +205,43 @@ function fillTemplate(tpl, vars) {
 }
 
 /* ---------- Página só hero (layout "hero"): um hero e um único botão ----------
-   Identidade "Operação Black" (pranchas de 10/11/2026). A etiqueta e os ícones são os da prancha. */
-const TAG_HERO =
-  `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g transform="rotate(-14 60 60)"><path d="M40 22H96Q104 22 104 30V90Q104 98 96 98H40L14 60Z" fill="#FFC21A" stroke="#FFC21A" stroke-width="6" stroke-linejoin="round"/><circle cx="32" cy="60" r="6" fill="#0E0E10"/><circle cx="60" cy="46" r="7.5" fill="none" stroke="#0E0E10" stroke-width="6"/><circle cx="84" cy="74" r="7.5" fill="none" stroke="#0E0E10" stroke-width="6"/><path d="M88 38 56 82" stroke="#0E0E10" stroke-width="7" stroke-linecap="round"/></g></svg>`;
-const ICONS_HERO = {
-  zap: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9a4 4 0 0 1-2.2-2.2l.9-1-1-2z"/></svg>',
-  check: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-};
+   Mesmo visual do hero da página longa (identidade v2 de 13/11/2026), sem nada que concorra com o
+   botão: sem o botão do topo, sem barra fixa, logo sem link. A faixa corrida, a contagem e a vitrine
+   vêm da página de "inviteFrom" (index), para os dados ficarem num lugar só. */
 
-// O convite da página só hero é o de outra página (inviteFrom), para o grupo ter um endereço só.
+// O convite e as partes compartilhadas vêm de outra página (inviteFrom), para o grupo ter um endereço só.
+function sourceOf(p) {
+  const from = content.pages.find((x) => x.slug === (p.inviteFrom || "index"));
+  if (!from) throw new Error(`${p.slug}: página "${p.inviteFrom || "index"}" não existe`);
+  return from;
+}
 function inviteOf(p) {
   if (p.inviteUrl) return p.inviteUrl;
-  const from = content.pages.find((x) => x.slug === (p.inviteFrom || "index"));
-  if (!from || !from.inviteUrl) throw new Error(`${p.slug}: sem inviteUrl (nem em "${p.inviteFrom || "index"}")`);
+  const from = sourceOf(p);
+  if (!from.inviteUrl) throw new Error(`${p.slug}: sem inviteUrl (nem em "${from.slug}")`);
   return from.inviteUrl;
+}
+
+// Título em linhas fixas (cada uma é um bloco que não quebra): a troca da fonte de título muda a
+// largura, nunca a altura, e nada abaixo se mexe. Destaque em faixa amarela (hl) e acento verde.
+function headlineLines(lines, hl, accent) {
+  return lines.map((l) => {
+    let t = highlight(l, hl);
+    if (accent && !(hl && l.includes(hl))) {
+      const w = esc(accent), i = t.lastIndexOf(w);
+      if (i >= 0) t = t.slice(0, i) + `<span class="accent">${w}</span>` + t.slice(i + w.length);
+    }
+    return `<span class="l">${t}</span>`;
+  }).join(" ");
 }
 
 function renderHero(site, p) {
   const base = String(site.baseUrl).replace(/\/$/, "");
-  const [a, ...b] = site.brand.split(" ");
-  const logoHero = `<p class="logo">${TAG_HERO}<span class="vh">${esc(site.brand)}</span><span class="logo__p" aria-hidden="true"><span class="logo__a">${esc(a)}</span><span class="logo__b">${esc(b.join(" "))}</span></span></p>`;
-  // Cada linha do título é um bloco; o espaço entre os spans mantém as palavras separadas para o leitor de tela.
-  const headline = p.hero.headlineLines.map((l) => `<span class="l">${highlight(l, p.hero.headlineHighlight)}</span>`).join(" ");
-  const badges = p.hero.badges.slice(0, 3).map((t) => `        <li>${ICONS_HERO.check}${esc(t)}</li>`).join("\n");
+  const src = sourceOf(p);
+  const best = src.bestsellers;
+  const marqueeItems = p.marquee || src.marquee;
+  const countdown = p.countdown || src.countdown;
+  const badges = p.hero.badges.slice(0, 3).map((t) => `          <li>${ICONS.checkBold}${esc(t)}</li>`).join("\n");
   const config = { niche: p.niche, slug: p.slug, analytics: site.analytics || {} };
   return fillTemplate(templateHero, {
     niche: esc(p.niche), version,
@@ -222,10 +250,17 @@ function renderHero(site, p) {
     canonical: esc(`${base}/${p.slug === "index" ? "" : p.slug}`), ogImage: esc(`${base}/${p.seo.ogImage}`),
     brand: esc(site.brand), eventLabel: esc(site.eventLabel),
     css: heroCss, configJson: JSON.stringify(config).replace(/</g, "\\u003c"),
-    logo: logoHero, tag: TAG_HERO, iconZap: ICONS_HERO.zap,
-    heroHeadline: headline, heroSub: esc(p.hero.subheadline),
+    marquee: marqueeOf(marqueeItems), marqueeLabel: esc(marqueeItems.join(" · ")),
+    logo: logoStatic(site.brand),
+    heroEyebrow: esc(p.hero.eyebrow || site.eventLabel),
+    heroHeadline: headlineLines(p.hero.headlineLines, p.hero.headlineHighlight, p.hero.headlineAccent),
+    heroSub: esc(p.hero.subheadline),
+    eventIso: esc(site.eventDateIso), countdownLabel: esc(countdown.label), countdownLive: esc(countdown.labelLive), countdownScript,
+    iconWhatsapp: ICONS.whatsapp, iconArrow: ICONS.arrow, iconCheck: ICONS.checkBold,
     heroCta: esc(p.hero.cta), heroCtaOpening: esc(p.hero.ctaOpening),
     inviteUrl: esc(inviteOf(p)), badges,
+    showcaseArt, showcaseLabel: esc(best.heroLabel), showcaseSticker: stickerOf(best), heroCards: heroCardsOf(best),
+    showcaseSeal: esc(best.heroSeal || "Preços do Mercado Livre em 13/11"),
     storesNotice: esc(p.legal.storesNotice), affiliateNotice: esc(site.legal.affiliateNotice),
     privacyUrl: esc(site.privacyUrl),
   });
